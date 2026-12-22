@@ -14,6 +14,7 @@
 - **We time laps with our own clock**, working out when the car reached the line between two samples. The game's lap timer might reset slightly before or after the position does. Trade-off: our times may differ slightly from the game's, so we need to compare them in the real game.
 - **Pausing spoils a lap.** Our clock keeps running while the game is paused. Trade-off: you lose a good lap if you pause.
 - **Three tables: sessions, laps, samples.** Car and track are stored once per drive. Trade-off: queries have to join tables.
+- **Track layouts are kept apart.** Added after the first real drive: many tracks have several layouts, and comparing laps across them is meaningless. Trade-off: laps saved before this have no layout, so on tracks with several they won't be compared with newer ones.
 - **The best lap is looked up, not stored**, so it can never be out of date. Trade-off: a small search each time.
 - **Not handled yet:** cutting a corner. Such a lap can still become your best.
 

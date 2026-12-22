@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     id         INTEGER PRIMARY KEY,
     car        TEXT NOT NULL,
     track      TEXT NOT NULL,
-    started_at TEXT NOT NULL
+    started_at TEXT NOT NULL,
+    layout     TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS laps (
     id         INTEGER PRIMARY KEY,
@@ -47,12 +48,15 @@ class Storage:
         self.db.row_factory = sqlite3.Row  # lets us write row["lap_time"]
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(TABLES)
+        columns = [row["name"] for row in self.db.execute("PRAGMA table_info(sessions)")]
+        if "layout" not in columns:  # a database made before layouts were saved
+            self.db.execute("ALTER TABLE sessions ADD COLUMN layout TEXT NOT NULL DEFAULT ''")
 
     def add_session(self, session):
         with self.db:
             return self.db.execute(
-                "INSERT INTO sessions (car, track, started_at) VALUES (?, ?, ?)",
-                (session.car, session.track,
+                "INSERT INTO sessions (car, track, layout, started_at) VALUES (?, ?, ?, ?)",
+                (session.car, session.track, session.layout,
                  datetime.now(timezone.utc).isoformat(timespec="seconds"))).lastrowid
 
     def add_lap(self, session_id, lap):
@@ -66,16 +70,17 @@ class Storage:
                   s.steer, s.gear) for s in lap.samples])
         return lap_id
 
-    def best_lap(self, car, track):
-        """The fastest lap for this car and track, or None."""
+    def best_lap(self, car, track, layout=""):
+        """The fastest lap for this car, track and layout, or None."""
         return self.db.execute(
             """SELECT laps.* FROM laps JOIN sessions ON sessions.id = laps.session_id
-               WHERE car = ? AND track = ? ORDER BY lap_time, laps.id LIMIT 1""",
-            (car, track)).fetchone()
+               WHERE car = ? AND track = ? AND layout = ?
+               ORDER BY lap_time, laps.id LIMIT 1""",
+            (car, track, layout)).fetchone()
 
     def laps(self):
         return self.db.execute(
-            """SELECT laps.*, car, track, started_at,
+            """SELECT laps.*, car, track, layout, started_at,
                       (SELECT COUNT(*) FROM samples WHERE lap_id = laps.id) AS sample_count
                FROM laps JOIN sessions ON sessions.id = laps.session_id
                ORDER BY laps.id""").fetchall()
@@ -96,7 +101,7 @@ def format_time(seconds):
 if __name__ == "__main__":
     storage = Storage()
     for lap in storage.laps():
-        print(f"id {lap['id']}  session {lap['session_id']}  {lap['car']} at {lap['track']}  "
+        print(f"id {lap['id']}  session {lap['session_id']}  {lap['car']} at {lap['track']} {lap['layout']}  "
               f"lap {lap['lap_number']}  {format_time(lap['lap_time'])}  "
               f"{lap['sample_count']} samples")
     storage.close()

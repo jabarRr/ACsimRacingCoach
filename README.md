@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** milestones 1 to 4 work with made-up laps. Not yet tested with the real game.
+**Status:** milestones 1 to 4 are coded. A first drive in the real game was recorded and saved successfully.
 
 ## How it works
 

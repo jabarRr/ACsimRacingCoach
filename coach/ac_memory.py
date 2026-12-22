@@ -40,12 +40,25 @@ class Graphics(ctypes.Structure):
 
 
 class Static(ctypes.Structure):
-    """Fixed for a session: car and track."""
+    """Fixed for a session: car, track and layout."""
     _pack_ = 4
     _fields_ = [
         ("smVersion", c_wchar * 15), ("acVersion", c_wchar * 15),
         ("numberOfSessions", c_int), ("numCars", c_int),
         ("carModel", c_wchar * 33), ("track", c_wchar * 33),
+        ("playerName", c_wchar * 33), ("playerSurname", c_wchar * 33),
+        ("playerNick", c_wchar * 33), ("sectorCount", c_int),
+        ("maxTorque", c_float), ("maxPower", c_float), ("maxRpm", c_int),
+        ("maxFuel", c_float), ("suspensionMaxTravel", c_float * 4),
+        ("tyreRadius", c_float * 4), ("maxTurboBoost", c_float),
+        ("deprecated1", c_float), ("deprecated2", c_float),
+        ("penaltiesEnabled", c_int), ("aidFuelRate", c_float),
+        ("aidTireRate", c_float), ("aidMechanicalDamage", c_float),
+        ("aidAllowTyreBlankets", c_int), ("aidStability", c_float),
+        ("aidAutoClutch", c_int), ("aidAutoBlip", c_int), ("hasDRS", c_int),
+        ("hasERS", c_int), ("hasKERS", c_int), ("kersMaxJoules", c_float),
+        ("engineBrakeSettingsCount", c_int), ("ersPowerControllerCount", c_int),
+        ("trackSPlineLength", c_float), ("trackConfiguration", c_wchar * 33),
     ]
 
 
@@ -126,7 +139,8 @@ class Game:
             gear=physics.gear - 1,  # the game counts reverse as 0, neutral as 1
             in_pit=bool(graphics.isInPit or graphics.isInPitLane),
         )
-        return physics.packetId, Session(static.carModel, static.track), sample
+        return physics.packetId, Session(
+            static.carModel, static.track, static.trackConfiguration), sample
 
     def close(self):
         for page in self.pages:

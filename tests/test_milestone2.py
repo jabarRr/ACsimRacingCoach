@@ -128,6 +128,29 @@ def test_best_lap_is_per_car_and_track():
     assert storage.best_lap("c", "x") is None
 
 
+def test_layouts_are_kept_apart():
+    storage = Storage(":memory:")
+    for layout, time in [("club", 55), ("full", 95)]:
+        storage.add_lap(storage.add_session(Session("a", "x", layout)), Lap(1, time, []))
+    assert storage.best_lap("a", "x", "full")["lap_time"] == 95
+    assert storage.best_lap("a", "x") is None
+
+
+def test_old_database_gains_the_layout_column(tmp_path):
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.executescript("""
+        CREATE TABLE sessions (id INTEGER PRIMARY KEY, car TEXT NOT NULL,
+                               track TEXT NOT NULL, started_at TEXT NOT NULL);
+        INSERT INTO sessions VALUES (1, 'a', 'x', 'then');""")
+    old.close()
+    for _ in range(2):  # opening it again must be harmless
+        storage = Storage(path)
+        storage.add_lap(1, Lap(1, 60, []))
+        assert storage.best_lap("a", "x")["lap_time"] == 60
+        storage.close()
+
+
 def test_a_failed_save_leaves_nothing_behind():
     storage = Storage(":memory:")
     session_id = storage.add_session(Session("car", "track"))
