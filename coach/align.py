@@ -27,17 +27,28 @@ class AlignedLap:
     steer: np.ndarray
 
 
+def first_visits(samples):
+    """Keep only samples that reach new ground.
+
+    After a spin the car can cover the same ground twice. This gives each place
+    one time: when it was first reached.
+    """
+    kept, furthest = [], 0.0
+    for sample in samples:
+        if sample["position"] > furthest:
+            furthest = sample["position"]
+            kept.append(sample)
+    return kept
+
+
 def resample(samples, lap_time):
     """Estimate a lap's values at POINTS from the samples either side of each."""
-    position = np.array([s["position"] for s in samples])
-    # After a spin the car can cover the same ground twice. Keep only samples
-    # that reach new ground, so each place has one time: when it was first reached.
-    furthest_before = np.maximum.accumulate(np.concatenate(([0.0], position[:-1])))
-    new_ground = position > furthest_before
-    position = position[new_ground]
+    samples = first_visits(samples)
 
     def column(name):
-        return np.array([s[name] for s in samples])[new_ground]
+        return np.array([s[name] for s in samples])
+
+    position = column("position")
 
     # We know the exact time at both ends, even though no sample landed there.
     time = np.interp(POINTS, np.concatenate(([0.0], position, [1.0])),
@@ -66,11 +77,11 @@ def print_comparison(best, new, sections=10):
               f"{round(gap[end], 2) + 0.0:+7.2f}   {verdict}{amount}")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def choose_laps(storage, description):
+    """Read the lap id from the command line. Return (best, new), or stop."""
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("lap_id", type=int, nargs="?", help="see: python -m coach.storage")
     args = parser.parse_args()
-    storage = Storage()
     laps = {lap["id"]: lap for lap in storage.laps()}
     if not laps:
         sys.exit("No laps saved yet")
@@ -82,9 +93,14 @@ def main():
     print(f"Best: id {best['id']}  {format_time(best['lap_time'])}")
     print(f"New:  id {new['id']}  {format_time(new['lap_time'])}\n")
     if best["id"] == new["id"]:
-        print("This is your best lap. Give the id of another lap to compare with it.")
-    else:
-        print_comparison(load(storage, best), load(storage, new))
+        sys.exit("This is your best lap. Give the id of another lap to compare with it.")
+    return best, new
+
+
+def main():
+    storage = Storage()
+    best, new = choose_laps(storage, __doc__.splitlines()[0])
+    print_comparison(load(storage, best), load(storage, new))
     storage.close()
 
 

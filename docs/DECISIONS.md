@@ -23,3 +23,13 @@
 - **1,001 evenly spaced points, one every 0.1% of the track.** That is every 3 m on a 3 km track. Trade-off: on a very long track the points are further apart, about 20 m on a 20 km one.
 - **Values between samples are estimated with a straight line** (linear interpolation). Real samples are about a metre apart, so the error is tiny. Trade-off: a very sudden change, like stamping on the brake, gets slightly smoothed.
 - **After a spin, each place keeps the time it was first reached.** The lost time shows up where the spin happened. Trade-off: the samples from sliding backwards are left out of the comparison.
+
+## Milestone 4: corners and tips
+
+- **Corners are found from the best lap: a speed dip of 10 km/h or more, while steering.** This works on any track with no setup. Trade-off: flat-out corners are missed, and so is a corner whose dip runs across the finish line.
+- **Tips come from fixed rules, not an AI model.** Every tip traces back to numbers you can check. Trade-off: it can only name causes we wrote a rule for.
+- **Under 0.05 s lost means no tip, and the first matching rule wins:** braking, then slowest speed, then throttle. An early mistake often causes the later ones. Trade-off: a second, separate mistake in the same corner stays hidden.
+- **If no rule matches, it says the cause isn't clear.** Trade-off: less helpful than a guess, but never misleading. Braking too late may end up here.
+- **A corner's time loss includes the straight after it**, because a slow exit costs time all the way down. Trade-off: a mistake on the straight gets blamed on the corner.
+- **Track length is worked out from speed x time**, so old recordings work too. Trade-off: it is an estimate; on the made-up track it was within 1 m of 3000 m.
+- **All the limits are starting guesses**, listed at the top of `coach/tips.py`. They need adjusting with real laps.
