@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** milestone 1 works with made-up laps. Not yet tested with the real game.
+**Status:** milestones 1 and 2 work with made-up laps. Not yet tested with the real game.
 
 ## How it works
 
@@ -24,7 +24,7 @@ flowchart LR
 3. Each lap is compared with your best lap at the same track positions.
 4. The dashboard shows the time gap, charts and tips.
 
-Editable diagram: [docs/diagrams/01-system-overview.excalidraw](docs/diagrams/01-system-overview.excalidraw) (open it at [excalidraw.com](https://excalidraw.com))
+Editable diagrams are in [docs/diagrams](docs/diagrams) (open them at [excalidraw.com](https://excalidraw.com)). The reasons behind each choice are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Planned tech
 
@@ -63,12 +63,14 @@ Terminal 2, one of these:
 & $py -m coach.collector --record recordings/drive1.jsonl
 ```
 
+See your saved laps: `& $py -m coach.storage`
+
 Tests: `& $py -m pytest`
 
 ## Milestones
 
 - [ ] 1. Collector and replay (code done, needs a check in the real game)
-- [ ] 2. Lap detection and storage
+- [ ] 2. Lap detection and storage (code done, needs a check in the real game)
 - [ ] 3. Lap alignment
 - [ ] 4. Corners and tips
 - [ ] 5. Dashboard

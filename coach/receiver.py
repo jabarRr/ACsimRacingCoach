@@ -1,23 +1,65 @@
-"""Receiver: the backend's front door. For now it only prints what arrives.
+"""Receiver: the backend's front door. Prints samples and saves finished laps.
 
     python -m coach.receiver
 """
+import argparse
+import sqlite3
+
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
+from coach.laps import LapDetector
 from coach.messages import Session, from_json
+from coach.storage import DEFAULT_DB, Storage, format_time
 
 PRINT_EVERY = 0.5  # seconds of driving between printed lines
 
 
-def create_app(on_message=None):
+class Drive:
+    """One collector connection: its car and track, and its lap detector."""
+
+    def __init__(self, storage):
+        self.storage = storage
+        self.session = self.session_id = self.detector = None
+
+    def add(self, message):
+        if isinstance(message, Session):
+            self.end("the car or track changed")
+            self.session, self.session_id = message, None
+            self.detector = LapDetector(self.save, self.reject)
+        elif self.detector:
+            self.detector.add(message)
+
+    def save(self, lap):
+        try:
+            best = self.storage.best_lap(self.session.car, self.session.track)
+            if self.session_id is None:  # so drives with no valid lap leave no row
+                self.session_id = self.storage.add_session(self.session)
+            self.storage.add_lap(self.session_id, lap)
+        except sqlite3.Error as error:
+            print(f">>> Could not save lap {lap.number}: {error}", flush=True)
+            return
+        new_best = best is None or lap.lap_time < best["lap_time"]
+        print(f">>> Saved lap {lap.number}: {format_time(lap.lap_time)}"
+              f"{'  (new best)' if new_best else ''}", flush=True)
+
+    def reject(self, reason):
+        print(f">>> Lap thrown away: {reason}", flush=True)
+
+    def end(self, reason):
+        if self.detector:
+            self.detector.stop(reason)
+
+
+def create_app(on_message=None, storage=None):
     app = FastAPI()
+    storage = storage or Storage(":memory:")
 
     @app.websocket("/ws/ingest")
     async def ingest(socket: WebSocket):
         await socket.accept()
         print("Collector connected", flush=True)
-        count, last_printed = 0, None
+        drive, count, last_printed = Drive(storage), 0, None
         try:
             while True:
                 try:
@@ -27,6 +69,7 @@ def create_app(on_message=None):
                     continue
                 if on_message:
                     on_message(message)
+                drive.add(message)
                 if isinstance(message, Session):
                     print(f"Car: {message.car}   Track: {message.track}", flush=True)
                     continue
@@ -35,6 +78,7 @@ def create_app(on_message=None):
                     last_printed = message.t
                     print(describe(message), flush=True)
         except WebSocketDisconnect:
+            drive.end("the collector disconnected")
             print(f"Collector disconnected after {count} samples", flush=True)
 
     return app
@@ -47,4 +91,9 @@ def describe(s):
 
 
 if __name__ == "__main__":
-    uvicorn.run(create_app(), host="127.0.0.1", port=8000, log_level="warning")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--db", default=DEFAULT_DB, help="database file")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    uvicorn.run(create_app(storage=Storage(args.db)), host="127.0.0.1", port=args.port,
+                log_level="warning")
