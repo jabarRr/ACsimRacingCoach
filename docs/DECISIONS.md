@@ -16,3 +16,10 @@
 - **Three tables: sessions, laps, samples.** Car and track are stored once per drive. Trade-off: queries have to join tables.
 - **The best lap is looked up, not stored**, so it can never be out of date. Trade-off: a small search each time.
 - **Not handled yet:** cutting a corner. Such a lap can still become your best.
+
+## Milestone 3: lap alignment
+
+- **Laps are compared at the same track position, not the same time.** At the same time, the two cars are in different places. Trade-off: every value has to be estimated at shared points first.
+- **1,001 evenly spaced points, one every 0.1% of the track.** That is every 3 m on a 3 km track. Trade-off: on a very long track the points are further apart, about 20 m on a 20 km one.
+- **Values between samples are estimated with a straight line** (linear interpolation). Real samples are about a metre apart, so the error is tiny. Trade-off: a very sudden change, like stamping on the brake, gets slightly smoothed.
+- **After a spin, each place keeps the time it was first reached.** The lost time shows up where the spin happened. Trade-off: the samples from sliding backwards are left out of the comparison.

@@ -1,7 +1,8 @@
-"""Makes up a drive so we can work without the game: leave the pits, then 3 laps.
+"""Makes up a drive so we can work without the game: leave the pits, then drive.
 
     python -m coach.fake_drive recordings/fake.jsonl
 
+The file ends just before lap 4 finishes, so laps 1 to 3 get saved.
 Lap 2 brakes 12 m early for corner 2. Later milestones should find that mistake.
 """
 import math
@@ -71,7 +72,7 @@ def main():
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(path, "x", encoding="utf-8") as file:
-            for message in drive():
+            for message in drive(laps=4):
                 file.write(to_json(message) + "\n")
     except FileExistsError:
         sys.exit(f"{path} already exists, pick a new name")

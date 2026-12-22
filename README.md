@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** milestones 1 and 2 work with made-up laps. Not yet tested with the real game.
+**Status:** milestones 1 to 3 work with made-up laps. Not yet tested with the real game.
 
 ## How it works
 
@@ -63,7 +63,9 @@ Terminal 2, one of these:
 & $py -m coach.collector --record recordings/drive1.jsonl
 ```
 
-See your saved laps: `& $py -m coach.storage`
+See your saved laps and their ids: `& $py -m coach.storage`
+
+Compare a lap with your best: `& $py -m coach.align 2` (2 is the lap's id; leave it out for your newest lap)
 
 Tests: `& $py -m pytest`
 
@@ -71,7 +73,7 @@ Tests: `& $py -m pytest`
 
 - [ ] 1. Collector and replay (code done, needs a check in the real game)
 - [ ] 2. Lap detection and storage (code done, needs a check in the real game)
-- [ ] 3. Lap alignment
+- [x] 3. Lap alignment
 - [ ] 4. Corners and tips
 - [ ] 5. Dashboard
 - [ ] 6. Live mode
