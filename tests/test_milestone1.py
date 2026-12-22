@@ -27,6 +27,10 @@ def test_message_survives_json():
         assert from_json(to_json(message)) == message
 
 
+def test_old_recordings_without_a_layout_still_load():
+    assert from_json('{"kind": "session", "car": "c", "track": "t"}') == Session("c", "t", "")
+
+
 @pytest.mark.parametrize("text", ["nope", "[]", "5", "{}", '{"kind":"sample"}', '{"kind":[]}'])
 def test_bad_message_is_a_value_error(text):
     with pytest.raises(ValueError):
@@ -58,6 +62,8 @@ def test_page_layout():
     assert Graphics.isInPitLane.offset == 276
     assert Static.carModel.offset == 68
     assert Static.track.offset == 134
+    assert Static.trackSPlineLength.offset == 520
+    assert Static.trackConfiguration.offset == 524
 
 
 def test_reads_values_from_shared_memory(fake_game):
@@ -65,12 +71,13 @@ def test_reads_values_from_shared_memory(fake_game):
     write("physics", Physics(packetId=7, gas=0.25, brake=0.5, gear=4, speedKmh=142))
     write("graphics", Graphics(status=2, completedLaps=3, iCurrentTime=31200,
                                normalizedCarPosition=0.5, isInPitLane=1))
-    write("static", Static(carModel="ks_mazda_mx5_cup", track="magione"))
+    write("static", Static(carModel="ks_mazda_mx5_cup", track="ks_vallelunga",
+                           trackConfiguration="club_circuit"))
     game = Game(prefix)
     packet, session, sample = game.read(1.5)
     game.close()
     assert packet == 7
-    assert session == Session("ks_mazda_mx5_cup", "magione")
+    assert session == Session("ks_mazda_mx5_cup", "ks_vallelunga", "club_circuit")
     assert sample == Sample(t=1.5, status="live", lap=3, lap_time=31.2, position=0.5, speed=142,
                             throttle=0.25, brake=0.5, steer=0, gear=3, in_pit=True)
 

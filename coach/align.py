@@ -88,8 +88,8 @@ def choose_laps(storage, description):
     new = laps.get(args.lap_id or max(laps))
     if new is None:
         sys.exit(f"No lap with id {args.lap_id}")
-    best = storage.best_lap(new["car"], new["track"])
-    print(f"{new['car']} at {new['track']}")
+    best = storage.best_lap(new["car"], new["track"], new["layout"])
+    print(f"{new['car']} at {new['track']} {new['layout']}")
     print(f"Best: id {best['id']}  {format_time(best['lap_time'])}")
     print(f"New:  id {new['id']}  {format_time(new['lap_time'])}\n")
     if best["id"] == new["id"]:

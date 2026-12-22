@@ -32,7 +32,8 @@ class Drive:
 
     def save(self, lap):
         try:
-            best = self.storage.best_lap(self.session.car, self.session.track)
+            best = self.storage.best_lap(
+                self.session.car, self.session.track, self.session.layout)
             if self.session_id is None:  # so drives with no valid lap leave no row
                 self.session_id = self.storage.add_session(self.session)
             self.storage.add_lap(self.session_id, lap)
@@ -71,7 +72,7 @@ def create_app(on_message=None, storage=None):
                     on_message(message)
                 drive.add(message)
                 if isinstance(message, Session):
-                    print(f"Car: {message.car}   Track: {message.track}", flush=True)
+                    print(f"Car: {message.car}   Track: {message.place}", flush=True)
                     continue
                 count += 1
                 if last_printed is None or abs(message.t - last_printed) >= PRINT_EVERY:

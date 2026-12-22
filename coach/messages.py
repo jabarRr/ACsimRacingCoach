@@ -12,6 +12,11 @@ class Session:
     """Which car and track the samples after this belong to."""
     car: str
     track: str
+    layout: str = ""  # empty if the track has only one, or an old recording
+
+    @property
+    def place(self):
+        return f"{self.track} ({self.layout})" if self.layout else self.track
 
 
 @dataclass(frozen=True)
