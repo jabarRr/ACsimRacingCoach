@@ -32,6 +32,11 @@ class LapDetector:
         self.number = 0       # how many times the car has crossed the line
         self.previous = None  # the last usable sample
 
+    @property
+    def lap_time(self):
+        """Seconds since the line on the current lap, or None while WAITING."""
+        return self.previous.t - self.started if self.state == RECORDING else None
+
     def add(self, sample):
         before, self.previous = self.previous, sample
 

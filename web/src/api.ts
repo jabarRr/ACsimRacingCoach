@@ -23,6 +23,16 @@ export type Comparison = {
   corners: Corner[];
 };
 
+// Pushed about 15 times a second while you drive. Matches coach/live.py.
+export type Live = {
+  connected: boolean; laps_saved: number; has_best: boolean;
+  last_lap: { number: number; time: number; new_best: boolean } | null;
+  car: {
+    status: string; in_pit: boolean; position: number; speed: number; gear: number;
+    throttle: number; brake: number; lap_time: number | null; gap: number | null;
+  } | null;
+};
+
 async function ask<T>(path: string, signal: AbortSignal): Promise<T> {
   const reply = await fetch(path, { signal });
   if (!reply.ok) throw new Error(`The backend answered with an error (${reply.status}).`);

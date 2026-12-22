@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** milestones 1 to 5 are coded. A first drive in the real game was recorded and saved successfully.
+**Status:** all six milestones are coded. A first drive in the real game was recorded and saved successfully. Live mode has only been tested with made-up laps.
 
 ## How it works
 
@@ -65,6 +65,8 @@ Terminal 2, one of these:
 
 **Dashboard:** with the backend running, open http://127.0.0.1:8000
 
+**One screen?** Run the game in a window, then press **Keep on top** in the dashboard's Live panel (Chrome or Edge) for a small window that stays above the game.
+
 The same information is available in the terminal. See your saved laps and their ids: `& $py -m coach.storage`
 
 Compare a lap with your best: `& $py -m coach.align 2` (2 is the lap's id; leave it out for your newest lap)
@@ -82,4 +84,4 @@ Only if you change the page itself (needs Node): `powershell -ExecutionPolicy By
 - [x] 3. Lap alignment
 - [ ] 4. Corners and tips (code done, limits need adjusting with real laps)
 - [x] 5. Dashboard
-- [ ] 6. Live mode
+- [ ] 6. Live mode (code done, needs a check in the real game)

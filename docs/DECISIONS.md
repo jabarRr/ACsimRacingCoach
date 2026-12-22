@@ -42,3 +42,10 @@
 - **The built page (`web/dist`) is kept in Git**, so a PC without Node only needs `git pull`. Trade-off: it must be rebuilt whenever the page changes, or it goes out of date.
 - **Four charts share one track-position axis.** Speed, gap and pedals use different units, so each gets its own chart, and one crosshair reads them all. Trade-off: more scrolling than one crowded chart.
 - **The lap list updates when you return to the tab or press Refresh laps**, not by itself. Milestone 6 adds live updates.
+
+## Milestone 6: live mode
+
+- **The backend pushes values over a WebSocket; the page never asks.** Less delay than polling. Trade-off: the page has to reconnect when the connection drops.
+- **About 15 updates a second, always the newest values.** Old values are skipped, not queued, because only "now" matters. Trade-off: the page doesn't show every sample, but the saved lap keeps them all.
+- **The best lap is held in memory** and replaced when you beat it, so the database isn't read for each update. Trade-off: a little memory.
+- **A small window can stay on top of the game**, for driving with one screen. Trade-off: it needs Chrome or Edge, and the game must run in a window; other browsers get an ordinary small window.

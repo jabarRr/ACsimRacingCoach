@@ -67,6 +67,22 @@ th { font-weight: 500; font-size: 13px; color: var(--quiet); }
 .u-cursor-x { border-right: 1px solid var(--quiet) !important; }
 .u-select { background: color-mix(in srgb, var(--quiet) 20%, transparent) !important; }
 
+.live { margin: 0 0 24px; }
+.live-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.live-values { display: grid; grid-template-columns: auto 1fr; gap: 12px 28px; align-items: center; }
+.live .live-values { margin-top: 12px; }
+.live-gap { padding-left: 14px; border-left: 6px solid var(--axis); min-width: 170px; }
+.live-gap.behind { border-color: #dc3c3d; }
+.live-gap.ahead { border-color: #0aac23; }
+.live-gap strong { display: block; font-size: 48px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.live-numbers { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.live-numbers div { min-width: 76px; }
+.live-numbers strong { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pedals { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+.meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--lap); }
+.small-window { margin: 0; padding: 14px; background: var(--card); }
+
 @media (max-width: 800px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .readout { overflow-x: auto; }

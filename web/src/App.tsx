@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { type Comparison, type Corner, type LapRow, getComparison, getLaps } from "./api";
 import { Charts, type Zoom } from "./Charts";
+import { LivePanel } from "./LivePanel";
 import { capitalise, gameName, gapText, lapTime, metres } from "./format";
 
 export function App() {
@@ -39,19 +40,21 @@ export function App() {
     return () => stop.abort();
   }, [chosen, refresh]);
 
+  const reload = useCallback(() => setRefresh((n) => n + 1), []);
   const choose = useCallback((id: number) => { setChosen(id); setZoom(null); }, []);
 
   return (
     <div className="app">
       <nav aria-label="Laps">
         <h1>Sim racing coach</h1>
-        <button className="plain" onClick={() => setRefresh((n) => n + 1)}>Refresh laps</button>
+        <button className="plain" onClick={reload}>Refresh laps</button>
         {laps && <LapList laps={laps} chosen={chosen} onChoose={choose} />}
       </nav>
       <main>
+        <LivePanel onLapSaved={reload} />
         {problem && <p className="problem" role="alert">{problem}</p>}
         {laps?.length === 0 && (
-          <p>No laps saved yet. Start the collector and drive a full lap, then press Refresh laps.</p>
+          <p>No laps saved yet. Start the collector and drive a full lap. It will appear here when you cross the line.</p>
         )}
         {comparison && (
           <div className={comparison.lap.id === chosen ? "" : "loading"}>
