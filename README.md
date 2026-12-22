@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** planning. No code yet.
+**Status:** milestone 1 works with made-up laps. Not yet tested with the real game.
 
 ## How it works
 
@@ -35,9 +35,39 @@ Editable diagram: [docs/diagrams/01-system-overview.excalidraw](docs/diagrams/01
 - **Live data:** WebSocket
 - **Tests:** pytest
 
+## Try it (Windows, PowerShell)
+
+Set up once, with Python 3.13 installed. The libraries go outside this folder so OneDrive doesn't sync them.
+
+```powershell
+py -3.13 -m venv "$env:LOCALAPPDATA\ACsimRacingCoach\venv"
+& "$env:LOCALAPPDATA\ACsimRacingCoach\venv\Scripts\python.exe" -m pip install -r requirements.txt
+```
+
+In each new terminal, from this folder:
+
+```powershell
+$py = "$env:LOCALAPPDATA\ACsimRacingCoach\venv\Scripts\python.exe"
+```
+
+Terminal 1, the backend: `& $py -m coach.receiver`
+
+Terminal 2, one of these:
+
+```powershell
+# Without the game: make up a drive, then replay it at 10x speed
+& $py -m coach.fake_drive recordings/fake.jsonl
+& $py -m coach.collector --replay recordings/fake.jsonl --speed 10
+
+# With Assetto Corsa running: record a real drive (Ctrl+C to stop)
+& $py -m coach.collector --record recordings/drive1.jsonl
+```
+
+Tests: `& $py -m pytest`
+
 ## Milestones
 
-- [ ] 1. Collector and replay
+- [ ] 1. Collector and replay (code done, needs a check in the real game)
 - [ ] 2. Lap detection and storage
 - [ ] 3. Lap alignment
 - [ ] 4. Corners and tips
