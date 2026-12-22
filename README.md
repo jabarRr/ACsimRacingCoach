@@ -2,7 +2,7 @@
 
 Records your driving in Assetto Corsa, compares each lap with your best one, and shows where you lose time.
 
-**Status:** milestones 1 to 4 are coded. A first drive in the real game was recorded and saved successfully.
+**Status:** milestones 1 to 5 are coded. A first drive in the real game was recorded and saved successfully.
 
 ## How it works
 
@@ -63,7 +63,9 @@ Terminal 2, one of these:
 & $py -m coach.collector --record recordings/drive1.jsonl
 ```
 
-See your saved laps and their ids: `& $py -m coach.storage`
+**Dashboard:** with the backend running, open http://127.0.0.1:8000
+
+The same information is available in the terminal. See your saved laps and their ids: `& $py -m coach.storage`
 
 Compare a lap with your best: `& $py -m coach.align 2` (2 is the lap's id; leave it out for your newest lap)
 
@@ -71,11 +73,13 @@ Get tips for a lap: `& $py -m coach.tips 2`
 
 Tests: `& $py -m pytest`
 
+Only if you change the page itself (needs Node): `powershell -ExecutionPolicy Bypass -File web/build.ps1`
+
 ## Milestones
 
 - [ ] 1. Collector and replay (code done, needs a check in the real game)
 - [ ] 2. Lap detection and storage (code done, needs a check in the real game)
 - [x] 3. Lap alignment
 - [ ] 4. Corners and tips (code done, limits need adjusting with real laps)
-- [ ] 5. Dashboard
+- [x] 5. Dashboard
 - [ ] 6. Live mode

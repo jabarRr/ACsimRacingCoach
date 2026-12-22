@@ -1,18 +1,26 @@
-"""Receiver: the backend's front door. Prints samples and saves finished laps.
+"""Receiver: the backend's front door. Prints samples, saves finished laps and
+serves the dashboard.
 
     python -m coach.receiver
 """
 import argparse
+import mimetypes
 import sqlite3
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 
+from coach.api import create_api
 from coach.laps import LapDetector
 from coach.messages import Session, from_json
 from coach.storage import DEFAULT_DB, Storage, format_time
 
 PRINT_EVERY = 0.5  # seconds of driving between printed lines
+DASHBOARD = Path(__file__).parent.parent / "web" / "dist"
+# Some Windows PCs label .js files as plain text, and browsers then refuse them.
+mimetypes.add_type("text/javascript", ".js")
 
 
 class Drive:
@@ -55,6 +63,7 @@ class Drive:
 def create_app(on_message=None, storage=None):
     app = FastAPI()
     storage = storage or Storage(":memory:")
+    app.include_router(create_api(storage))
 
     @app.websocket("/ws/ingest")
     async def ingest(socket: WebSocket):
@@ -82,6 +91,8 @@ def create_app(on_message=None, storage=None):
             drive.end("the collector disconnected")
             print(f"Collector disconnected after {count} samples", flush=True)
 
+    if DASHBOARD.is_dir():  # last, so it never hides the addresses above
+        app.mount("/", StaticFiles(directory=DASHBOARD, html=True))
     return app
 
 
@@ -96,5 +107,6 @@ if __name__ == "__main__":
     parser.add_argument("--db", default=DEFAULT_DB, help="database file")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    print(f"Dashboard: http://127.0.0.1:{args.port}", flush=True)
     uvicorn.run(create_app(storage=Storage(args.db)), host="127.0.0.1", port=args.port,
                 log_level="warning")

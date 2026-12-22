@@ -34,3 +34,11 @@
 - **A corner's time loss includes the straight after it**, because a slow exit costs time all the way down. Trade-off: a mistake on the straight gets blamed on the corner.
 - **Track length is worked out from speed x time**, so old recordings work too. Trade-off: it is an estimate; on the made-up track it was within 1 m of 3000 m.
 - **All the limits are starting guesses**, listed at the top of `coach/tips.py`. They need adjusting with real laps.
+
+## Milestone 5: dashboard
+
+- **The backend does all the maths; the page only asks and draws.** It is written and tested once. Trade-off: the page is useless without the backend running.
+- **The backend also serves the page**, so there is one program to start and one address to open. Trade-off: the page has to be built before the backend can serve it.
+- **The built page (`web/dist`) is kept in Git**, so a PC without Node only needs `git pull`. Trade-off: it must be rebuilt whenever the page changes, or it goes out of date.
+- **Four charts share one track-position axis.** Speed, gap and pedals use different units, so each gets its own chart, and one crosshair reads them all. Trade-off: more scrolling than one crowded chart.
+- **The lap list updates when you return to the tab or press Refresh laps**, not by itself. Milestone 6 adds live updates.

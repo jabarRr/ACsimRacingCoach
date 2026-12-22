@@ -51,10 +51,24 @@ class Measured:
 @dataclass(frozen=True)
 class Tip:
     corner: int
-    position: float  # where the corner is, 0 to 1
-    lost: float      # seconds
-    cause: str       # "braking", "speed", "throttle" or "unclear"
-    text: str
+    lost: float   # seconds
+    cause: str    # "braking", "speed", "throttle" or "unclear"
+    reason: str   # the cause in words
+
+    @property
+    def text(self):
+        if self.cause == "unclear":
+            return f"Corner {self.corner}: you lost {self.lost:.2f} s, but {self.reason}"
+        return f"Corner {self.corner}: {self.reason} and lost {self.lost:.2f} s"
+
+
+@dataclass(frozen=True)
+class CornerReport:
+    corner: Corner
+    lost: float       # seconds, minus if the new lap was faster here
+    new: Measured
+    best: Measured
+    tip: Tip | None
 
 
 def track_length(samples):
@@ -132,25 +146,31 @@ def choose_cause(best, new):
     return "unclear", "the cause isn't clear"
 
 
-def make_tips(best_samples, best_time, new_samples, new_time):
-    """Return (corners, tips), with the most costly tip first."""
+def review_lap(best_samples, best_time, new_samples, new_time):
+    """Compare two laps corner by corner. Returns one CornerReport for each."""
     best = resample(best_samples, best_time)
     gap = time_gap(best, resample(new_samples, new_time))
     length = track_length(best_samples)
     best_samples, new_samples = first_visits(best_samples), first_visits(new_samples)
 
-    corners, tips = find_corners(best, length), []
-    for corner in corners:
-        lost = np.interp(corner.end, POINTS, gap) - np.interp(corner.start, POINTS, gap)
-        if lost < MIN_LOSS:
-            continue
-        cause, reason = choose_cause(measure(best_samples, corner, length),
-                                     measure(new_samples, corner, length))
-        tips.append(Tip(corner.number, float(corner.slowest), float(lost), cause,
-                        f"Corner {corner.number}: {reason} and lost {lost:.2f} s"
-                        if cause != "unclear" else
-                        f"Corner {corner.number}: you lost {lost:.2f} s, but {reason}"))
-    return corners, sorted(tips, key=lambda tip: -tip.lost)
+    reports = []
+    for corner in find_corners(best, length):
+        lost = float(np.interp(corner.end, POINTS, gap) - np.interp(corner.start, POINTS, gap))
+        ours, theirs = (measure(new_samples, corner, length),
+                        measure(best_samples, corner, length))
+        tip = None
+        if lost >= MIN_LOSS:
+            cause, reason = choose_cause(theirs, ours)
+            tip = Tip(corner.number, lost, cause, reason)
+        reports.append(CornerReport(corner, lost, ours, theirs, tip))
+    return reports
+
+
+def make_tips(best_samples, best_time, new_samples, new_time):
+    """Return (corners, tips), with the most costly tip first."""
+    reports = review_lap(best_samples, best_time, new_samples, new_time)
+    tips = [report.tip for report in reports if report.tip]
+    return [report.corner for report in reports], sorted(tips, key=lambda tip: -tip.lost)
 
 
 def main():
